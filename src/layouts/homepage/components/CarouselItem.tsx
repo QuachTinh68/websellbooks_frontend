@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import BookModel from "../../../models/BookModel";
 import ImageModel from "../../../models/ImageModel";
-import { getAllImagesByBookId } from "../../../api/ImageAPI";
+import { getAllImagesByBookId, getImagesIsImageIcon } from "../../../api/ImageAPI";
 import defaultBookImage from "../../../images/public/default_image/image.png";
+import FormatNumber from "../../utils/FormatNumber";
 
 interface CarouselItemProps {
   book: BookModel;
@@ -12,7 +13,7 @@ const CarouselItem: React.FC<CarouselItemProps> = ({ book }) => {
   const [images, setImages] = useState<ImageModel[]>([]);
 
   useEffect(() => {
-    getAllImagesByBookId(book.bookId)
+    getImagesIsImageIcon(book.bookId)
       .then((imageData) => {
         setImages(imageData);
       })
@@ -57,11 +58,11 @@ const CarouselItem: React.FC<CarouselItemProps> = ({ book }) => {
         <div className="d-flex align-items-center gap-3">
           {book.originalPrice !== undefined && (
             <span className="text-muted text-decoration-line-through fs-6">
-              ${book.originalPrice.toFixed(2)}
+              ${FormatNumber(book.originalPrice)}
             </span>
           )}
           <span className="fs-4 fw-bold text-success">
-            ${(book.price ?? 0).toFixed(2)}
+            ${FormatNumber(book.price)}
           </span>
           <a href={`#book-${book.bookId}`} className="btn btn-success px-4">
             <i className="fa-solid fa-cart-plus me-2"></i> Mua ngay

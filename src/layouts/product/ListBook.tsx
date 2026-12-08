@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from "react";
 import BookProps from "./components/BookProps";
 import BookModel from "../../models/BookModel";
-import { getAllBook } from "../../api/BookAPI";
+import { getAllBook, searchBooks } from "../../api/BookAPI";
 import Loading from "./components/Loading";
 import ErrorAlert from "./components/ErrorAlert";
 import { Pagination } from "../utils/Pagination";
 
-const ListBook: React.FC = () => {
+interface ListBookProps {
+  keyword: string;
+  categoryId: number;
+}
+
+const ListBook: React.FC<ListBookProps> = ({ keyword, categoryId }) => {
   const [books, setBooks] = useState<BookModel[]>([]);
-
   const [loading, setLoading] = useState<boolean>(true);
-
   const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(0);
@@ -18,19 +21,35 @@ const ListBook: React.FC = () => {
 
   useEffect(
     () => {
-      getAllBook(currentPage - 1)
-        .then((r) => {
-          setBooks(r.result);
-          setTotalPages(r.totalPage);
-          setTotalElements(r.totalElement);
-          setLoading(false);
-        })
-        .catch((err) => {
-          setError(err instanceof Error ? err.message : String(err));
-          setLoading(false);
-        });
+      setLoading(true);
+      setError(null);
+      if (keyword.trim() === "" && categoryId == 0) {
+        getAllBook(currentPage - 1)
+          .then((r) => {
+            setBooks(r.result);
+            setTotalPages(r.totalPage);
+            setTotalElements(r.totalElement);
+            setLoading(false);
+          })
+          .catch((err) => {
+            setError(err instanceof Error ? err.message : String(err));
+            setLoading(false);
+          });
+      } else {
+        searchBooks(keyword, categoryId)
+          .then((r) => {
+            setBooks(r.result);
+            setTotalPages(r.totalPage);
+            setTotalElements(r.totalElement);
+            setLoading(false);
+          })
+          .catch((err) => {
+            setError(err instanceof Error ? err.message : String(err));
+            setLoading(false);
+          });
+      }
     },
-    [currentPage], //Just run once when the component is mounted
+    [currentPage, keyword, categoryId], //Just run once when the component is mounted
   );
 
   const paginate = (currentPage: number) => {
@@ -43,6 +62,21 @@ const ListBook: React.FC = () => {
 
   if (error) {
     return <ErrorAlert error={error} />;
+  }
+  if (books.length === 0) {
+    return (
+      <div className="container">
+        <div className="row mt-4">
+          <h1 className="text-center text-danger">
+            <i
+              className="fa-solid fa-triangle-exclamation"
+              style={{ marginRight: "10px" }}
+            ></i>
+            No books found for the keyword: "{keyword}"
+          </h1>
+        </div>
+      </div>
+    );
   }
 
   return (

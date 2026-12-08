@@ -5,6 +5,8 @@ import { getAllImagesByBookId } from "../../../api/ImageAPI";
 import Loading from "./Loading";
 import ErrorAlert from "./ErrorAlert";
 import defaultBookImage from "../../../images/public/default_image/image.png";
+import { Link } from "react-router-dom";
+import FormatNumber from "../../utils/FormatNumber";
 
 interface BookProps {
   book: BookModel;
@@ -37,49 +39,64 @@ const BookProps: React.FC<BookProps> = (props) => {
   }
 
   const coverImage = images.find((img) => img.isIconImage) ?? images[0];
-  const imageSrc = coverImage?.imageUrl || coverImage?.imageData || defaultBookImage;
+  const imageSrc =
+    coverImage?.imageUrl || coverImage?.imageData || defaultBookImage;
 
   return (
     <div className="col-md-3 mt-3">
-      <div className="card h-100 shadow-sm border-0">
+      <div className="card h-100 shadow-sm border-0 overflow-hidden">
         {/* Ảnh bìa sách */}
         <div
-          className="d-flex align-items-center justify-content-center bg-light rounded-top p-2"
+          className="d-flex align-items-center justify-content-center bg-light rounded-top p-2 overflow-hidden"
           style={{ height: "260px" }}
         >
-          <img
-            src={imageSrc}
-            className="w-100 h-100"
-            alt={props.book.bookTitle}
-            style={{ objectFit: "contain" }}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = defaultBookImage;
-            }}
-          />
+          <Link
+            to={`/book/${props.book.bookId}`}
+            className="d-flex align-items-center justify-content-center w-100 h-100"
+          >
+            <img
+              src={imageSrc}
+              alt={props.book.bookTitle}
+              style={{
+                maxWidth: "100%",
+                maxHeight: "100%",
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+              }}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = defaultBookImage;
+              }}
+            />
+          </Link>
         </div>
         {/* Thông tin sách */}
         <div className="card-body d-flex flex-column">
-          <h5
-            className="card-title fw-bold text-truncate"
-            title={props.book.bookTitle}
+          <Link
+            to={`/book/${props.book.bookId}`}
+            style={{
+              textDecoration: "none",
+            }}
           >
-            {props.book.bookTitle}
-          </h5>
-
-          <p className="card-text text-muted small flex-grow-1">
-            {props.book.bookDescription}
-          </p>
+            <h5
+              className="card-title fw-bold text-truncate"
+              title={props.book.bookTitle}
+            >
+              {props.book.bookTitle}
+            </h5>
+          </Link>
+          
 
           {/* Giá gốc và Giá bán */}
           <div className="price d-flex align-items-center gap-2 mb-3">
             {props.book.originalPrice !== undefined && (
               <span className="original-price text-muted text-decoration-line-through small">
-                ${props.book.originalPrice.toFixed(2)}
+                ${FormatNumber(props.book.originalPrice)}
               </span>
             )}
             <span className="discounted-price fs-5 fw-bold text-success">
-              ${(props.book.price ?? 0).toFixed(2)}
+              ${FormatNumber(props.book.price)}
             </span>
           </div>
 
